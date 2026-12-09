@@ -152,7 +152,7 @@ def _add_parser() -> argparse.ArgumentParser:
     # lobster-trace: SwRequirements.sw_req_cli_output
     # lobster-trace: SwRequirements.sw_req_cli_verbose
     parser = argparse.ArgumentParser(
-        description=_HELP_DESCRIPTION, formatter_class=RawDescriptionHelpFormatterWithNL)
+        prog=PROG_NAME, description=_HELP_DESCRIPTION, formatter_class=RawDescriptionHelpFormatterWithNL)
     parser.add_argument("--version", action="version",
                         version="%(prog)s " + __version__)
     parser.add_argument("doxygen_xml_folder", type=str,
