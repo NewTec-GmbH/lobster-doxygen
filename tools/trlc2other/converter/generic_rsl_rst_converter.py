@@ -8,7 +8,7 @@ support for the TRLC record types defined in Generic.rsl.
 """
 
 # pyTRLCConverter - A tool to convert TRLC files to specific formats.
-# Copyright (c) 2024 - 2025 NewTec GmbH
+# Copyright (c) 2024 - 2026 NewTec GmbH
 #
 # This file is part of pyTRLCConverter program.
 #
@@ -27,8 +27,10 @@ support for the TRLC record types defined in Generic.rsl.
 import os
 import shutil
 from typing import Optional
+# pylint: disable=import-error
 from pyTRLCConverter.ret import Ret
 from pyTRLCConverter.rst_converter import RstConverter
+from pyTRLCConverter.rst.element import RstImage, RstRawText
 from pyTRLCConverter.trlc_helper import Record_Object
 
 # pylint: disable=wrong-import-order
@@ -43,7 +45,7 @@ class GenericRslRstConverter(RstConverter):
     """Project specific reStructuredText converter subclass for generic.rsl types.
     """
 
-    # pylint: disable=unused-argument
+    # pylint: disable-next=unused-argument
     def _print_info(self, info: Record_Object, level: int, translation: Optional[dict]) -> Ret:
         """Prints the information.
 
@@ -56,16 +58,18 @@ class GenericRslRstConverter(RstConverter):
         Returns:
            Ret: Status
         """
-        self._write_empty_line_on_demand()
+        assert self._document is not None
 
-        description = self._get_attribute(info, "description")
+        rst_info = self._render(info.n_package.name,
+                                info.n_typ.name,
+                                "description",
+                                self._get_attribute(info, "description"))
 
-        rst_info = self.rst_escape(description)
-        self._fd.write(rst_info)
-        self._fd.write("\n")
+        self._document.add(RstRawText(rst_info + "\n"))
+
         return Ret.OK
 
-    # pylint: disable=unused-argument
+    # pylint: disable-next=unused-argument
     def _print_plantuml(self, diagram: Record_Object, level: int, translation: Optional[dict]) -> Ret:
         """Prints a plantuml diagram.
 
@@ -78,6 +82,8 @@ class GenericRslRstConverter(RstConverter):
         Returns:
            Ret: Status
         """
+        assert self._document is not None
+
         image_file = convert_plantuml_to_image(
             self._get_attribute(diagram, "file_path"),
             self._args.out,
@@ -85,16 +91,14 @@ class GenericRslRstConverter(RstConverter):
         )
 
         if image_file is not None:
-            self._write_empty_line_on_demand()
-            rst_image = self.rst_create_diagram_link(
+            self._document.add(RstImage(
                 os.path.basename(image_file),
                 self._get_attribute(diagram, "caption")
-            )
-            self._fd.write(rst_image)
+            ))
 
         return Ret.OK
 
-    # pylint: disable=unused-argument
+    # pylint: disable-next=unused-argument
     def _print_image(self, image: Record_Object, level: int, translation: Optional[dict]) -> Ret:
         """Prints the image.
 
@@ -107,18 +111,17 @@ class GenericRslRstConverter(RstConverter):
         Returns:
            Ret: Status
         """
+        assert self._document is not None
+
         image_file = locate_file(self._get_attribute(image, "file_path"), self._args.source)
         if image_file is not None:
             # Copy image image file to output folder.
             shutil.copy(image_file, self._args.out)
 
-            self._write_empty_line_on_demand()
-
-            rst_image = self.rst_create_diagram_link(
+            self._document.add(RstImage(
                 os.path.basename(image_file),
                 self._get_attribute(image, "caption")
-            )
-            self._fd.write(rst_image)
+            ))
 
         return Ret.OK
 

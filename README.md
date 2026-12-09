@@ -230,3 +230,5 @@ Consider the different licenses of the used third party libraries too!
 ## Contribution
 
 Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in the work by you, shall be licensed as above, without any additional terms or conditions.
+
+Contributions shall follow the [NewTec Coding Guidelines for Python](./doc/coding-guidelines/README.md) and are reviewed using the [code review checklist](./doc/coding-guidelines/code-review-checklist.md).

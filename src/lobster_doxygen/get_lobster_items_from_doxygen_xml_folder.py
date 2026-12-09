@@ -292,8 +292,7 @@ def get_lobster_items_from_doxygen_xml_folder(doxygen_xml_folder: str) -> list[L
             compound_path = doxygen_xml_folder + "/" + compound.get_refid() + ".xml"
             lobster_items.extend(_get_lobster_items_from_compound(compound_path))
 
-    # pylint: disable=broad-exception-caught
-    except Exception as e:
+    except Exception as e:  # pylint: disable=broad-exception-caught
         LOG.error("%s", e)
         lobster_items = None
 
