@@ -25,7 +25,7 @@ classifiers = [
 
 dependencies = [
     "toml>=0.10.2",
-    "bmw-lobster==1.0.*",
+    "bmw-lobster==1.1.*",
     "doxmlparser>=1.13.2",
 ]
 
@@ -44,7 +44,7 @@ dev = [
     "sphinxcontrib-plantuml>=0.30",
     "sphinx-autoapi>=0.5.0",
     "m2r>=0.3.1",
-    "pyTRLCConverter==2.1.*",
+    "pyTRLCConverter @ git+https://github.com/NewTec-GmbH/pyTRLCConverter.git@8b28d5bb25fcb3ca360c3dc798992f1a430bab6d",
 ]
 
 [project.urls]
