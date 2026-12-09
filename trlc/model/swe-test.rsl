@@ -17,5 +17,5 @@ enum SwTestResult {
 type SwTestCaseResult {
     name    String
     result  SwTestResult
-    relates SwTestCase
+    relates optional SwTestCase [1 .. *]
 }

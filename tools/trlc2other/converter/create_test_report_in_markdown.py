@@ -4,7 +4,7 @@
 """
 
 # pyTRLCConverter - A tool to convert TRLC files to specific formats.
-# Copyright (c) 2024 - 2025 NewTec GmbH
+# Copyright (c) 2024 - 2026 NewTec GmbH
 #
 # This file is part of pyTRLCConverter program.
 #
@@ -20,11 +20,12 @@
 # If not, see <https://www.gnu.org/licenses/>.
 
 # Imports **********************************************************************
-from typing import Optional
-
+from typing import Optional, Any
 from pyTRLCConverter.base_converter import RecordsPolicy
 from pyTRLCConverter.ret import Ret
 from pyTRLCConverter.markdown_converter import MarkdownConverter
+from pyTRLCConverter.markdown.element import Heading, Table
+from pyTRLCConverter.markdown.text import MarkdownText
 from pyTRLCConverter.trlc_helper import Record_Object
 
 # Variables ********************************************************************
@@ -37,21 +38,22 @@ class CustomMarkdownConverter(MarkdownConverter):
         SW test case results into Markdown format.
     """
 
-    def __init__(self, args: any) -> None:
+    def __init__(self, args: Any) -> None:
         """Initializes the converter.
+
+        Args:
+            args (Any): The parsed program arguments.
         """
         super().__init__(args)
 
         # Set project specific record handlers for the converter.
         self._set_project_record_handlers(
-            {
-                "SwTestCaseResult": self._print_test_case_result
-            }
+           {
+            "SwTestCaseResult": self._print_test_case_result
+           }
         )
 
         self._record_policy = RecordsPolicy.RECORD_SKIP_UNDEFINED
-
-        self._is_table_head_req = True
 
     @staticmethod
     def get_description() -> str:
@@ -73,39 +75,26 @@ class CustomMarkdownConverter(MarkdownConverter):
             Ret: Status
         """
         assert len(section) > 0
-        assert self._fd is not None
+        assert self._document is not None
 
-        self._write_empty_line_on_demand()
-        markdown_heading = self.markdown_create_heading(section, self._get_markdown_heading_level(level))
-        self._fd.write(markdown_heading)
+        self._document.add(Heading(section, self._get_markdown_heading_level(level)))
 
         return Ret.OK
 
-    def _print_table_head(self) -> None:
-        """Prints the table head for software test case results.
-        """
-        self._write_empty_line_on_demand()
-
-        column_titles = ["Test Case", "Test Function", "Test Result"]
-        markdown_table_head = self.markdown_create_table_head(column_titles)
-
-        self._fd.write(markdown_table_head)
-
-    def _print_test_case_result(self,
-                                test_case_result: Record_Object,
-                                _level: int,
-                                _translation: Optional[dict]) -> Ret:
+    # pylint: disable-next=line-too-long
+    def _print_test_case_result(self, test_case_result: Record_Object, _level: int, _translation: Optional[dict]) -> Ret:
         """Prints the software test case result.
 
         Args:
             test_case_result (Record_Object): Software test case result to print.
-            level (int): Current level of the record object.
-            translation (Optional[dict]): Translation dictionary for the record object.
+            _level (int): Current level of the record object.
+            _translation (Optional[dict]): Translation dictionary for the record object.
                                             If None, no translation is applied.
+
+        Returns:
+           Ret: Status
         """
-        if self._is_table_head_req is True:
-            self._print_table_head()
-            self._is_table_head_req = False
+        assert self._document is not None
 
         test_case_result_attributes = test_case_result.to_python_dict()
 
@@ -114,24 +103,31 @@ class CustomMarkdownConverter(MarkdownConverter):
 
         test_case = test_case_result_attributes["relates"]
         if test_case is None:
-            test_case = self.markdown_escape("N/A")
+            test_case = MarkdownText.escape("N/A")
+        elif isinstance(test_case, list):
+            test_case_links = []
+            for tc in test_case:
+                anchor_tag = "#" + tc.replace("SwTests.", "").lower()
+                anchor_tag = anchor_tag.replace(" ", "-")
+                test_case_links.append(MarkdownText.link(tc, anchor_tag))
+
+            test_case = ", ".join(test_case_links)
         else:
             anchor_tag = "#" + test_case.replace("SwTests.", "").lower()
             anchor_tag = anchor_tag.replace(" ", "-")
 
-            test_case = self.markdown_create_link(test_case, anchor_tag)
+            test_case = MarkdownText.link(test_case, anchor_tag)
 
-        test_function_name = self.markdown_escape(test_function_name)
+        test_function_name = MarkdownText.escape(test_function_name)
 
         if test_result == "PASSED":
-            test_result = self.markdown_text_color(test_result, "color:lightgreen")
+            test_result = MarkdownText.colored_text(test_result, "color:lightgreen")
         elif test_result == "FAILED":
-            test_result = self.markdown_text_color(test_result, "color:red")
+            test_result = MarkdownText.colored_text(test_result, "color:red")
 
         row = [test_case, test_function_name, test_result]
 
-        markdown_table_row = self.markdown_append_table_row(row, False)
-        self._fd.write(markdown_table_row)
+        self._document.add(Table(["Test Case", "Test Function", "Test Result"], [row]))
 
         return Ret.OK
 

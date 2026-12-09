@@ -4,7 +4,7 @@
 """
 
 # pyTRLCConverter - A tool to convert TRLC files to specific formats.
-# Copyright (c) 2024 - 2025 NewTec GmbH
+# Copyright (c) 2024 - 2026 NewTec GmbH
 #
 # This file is part of pyTRLCConverter program.
 #
@@ -20,6 +20,7 @@
 # If not, see <https://www.gnu.org/licenses/>.
 
 # Imports **********************************************************************
+from typing import Any
 
 # pylint: disable=import-error
 from generic_rsl_rst_converter import GenericRslRstConverter
@@ -33,9 +34,12 @@ class ProjectRstConverter(GenericRslRstConverter):
     """Custom Project specific reStructuredText Converter.
     """
 
-    def __init__(self, args: any) -> None:
+    def __init__(self, args: Any) -> None:
         """
         Initialize the custom reStructuredText converter.
+
+        Args:
+            args: The parsed program arguments.
         """
         super().__init__(args)
 

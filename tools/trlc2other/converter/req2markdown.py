@@ -4,7 +4,7 @@
 """
 
 # pyTRLCConverter - A tool to convert TRLC files to specific formats.
-# Copyright (c) 2024 - 2025 NewTec GmbH
+# Copyright (c) 2024 - 2026 NewTec GmbH
 #
 # This file is part of pyTRLCConverter program.
 #
@@ -20,10 +20,10 @@
 # If not, see <https://www.gnu.org/licenses/>.
 
 # Imports **********************************************************************
+from typing import Any
 
 # pylint: disable=import-error
 from generic_rsl_markdown_converter import GenericRslMarkdownConverter
-from pyTRLCConverter.base_converter import RecordsPolicy
 
 # Variables ********************************************************************
 
@@ -34,9 +34,12 @@ class ProjectMarkdownConverter(GenericRslMarkdownConverter):
     """Custom Project specific Markdown Converter.
     """
 
-    def __init__(self, args: any) -> None:
+    def __init__(self, args: Any) -> None:
         """
         Initialize the custom markdown converter.
+
+        Args:
+            args: The parsed program arguments.
         """
         super().__init__(args)
 
@@ -48,8 +51,6 @@ class ProjectMarkdownConverter(GenericRslMarkdownConverter):
                 "PlantUML": self._print_plantuml
            }
         )
-
-        self._record_policy = RecordsPolicy.RECORD_CONVERT_ALL
 
     @staticmethod
     def get_description() -> str:
