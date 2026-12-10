@@ -111,6 +111,11 @@ section "SW Tests" {
             verifies = [SwRequirements.sw_req_cli_output]
         }
 
+        SwTestCase tc_source_base_dir {
+            description = "This test case checks that relative source paths are written as absolute paths when the --source-base-dir command-line argument is provided, that absolute and empty paths stay unchanged, that a missing source file causes a warning and that a non-existing folder causes an error."
+            verifies = [SwRequirements.sw_req_cli_source_base_dir]
+        }
+
         SwTestCase tc_version {
             description = "This test case checks whether the version information is shown with '--version' argument."
             verifies = [SwRequirements.sw_req_cli_version]

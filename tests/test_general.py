@@ -22,57 +22,17 @@ Author: Dominik Knoll (dominik.knoll@newtec.de)
 # Imports **********************************************************************
 
 import sys
-from pathlib import Path
 import pytest
 
 from lobster_doxygen.__main__ import main
 from lobster_doxygen.version import __version__
+from tests.common import TEST_LOBSTER_OUTPUT_FILE, TEST_XML_FOLDER, STD_OUTPUT_WITH_VERBOSE
 
 # Variables ********************************************************************
-
-# LOBSTER output file that is created and deleted for tests.
-TEST_LOBSTER_OUTPUT_FILE = "./tests/utils/output-test.json"
-
-# Directory with Doxygen XML files.
-TEST_XML_FOLDER = "./tests/utils/xml"
-
-# stdout if program is called with verbose parameter
-STD_OUTPUT_WITH_VERBOSE = [
-    "Program arguments: ",
-    f"* doxygen_xml_folder = {TEST_XML_FOLDER}",
-    f"* output = {TEST_LOBSTER_OUTPUT_FILE}",
-    "* verbose = True",
-    "",
-    "compound: main.cpp",
-    "    kind: file",
-    "        member: print_title",
-    "            kind: function",
-    "            Requirement: SwRequirements.sw_req_text_output",
-    "        member: main",
-    "            kind: function",
-    "compound: main_group",
-    "    kind: group",
-    "compound: implements",
-    "    kind: page (skipped)",
-    "compound: src",
-    "    kind: dir (skipped)",
-    "",
-]
 
 # Classes **********************************************************************
 
 # Functions ********************************************************************
-
-
-@pytest.fixture(autouse=True)
-def _setup_and_teardown():
-    # lobster-exclude: This is a simple helper function that prepares and cleanup the tests.
-    """Before running the test, delete the LOBSTER file if it exists."""
-    # Preparation:
-    if Path(TEST_LOBSTER_OUTPUT_FILE).exists() and Path(TEST_LOBSTER_OUTPUT_FILE).is_file():
-        Path(TEST_LOBSTER_OUTPUT_FILE).unlink()
-    yield
-    # Teardown:
 
 
 def test_tc_cli(record_property):
@@ -126,7 +86,8 @@ def test_tc_stderr(record_property, capsys):
     record_property("lobster-trace", "SwTests.tc_stderr")
 
     expected_error_output = [
-        "usage: lobster-doxygen [-h] [--version] [-o OUTPUT] [-v] doxygen_xml_folder",
+        "usage: lobster-doxygen [-h] [--version] [-o OUTPUT] [--source-base-dir DIR] [-v]",
+        "                       doxygen_xml_folder",
         "lobster-doxygen: error: the following arguments are required: doxygen_xml_folder",
         "",
     ]
@@ -137,9 +98,11 @@ def test_tc_stderr(record_property, capsys):
     with pytest.raises(SystemExit):
         main()
 
-    error_output_captured = capsys.readouterr().err.split("\n")
+    error_output_captured = capsys.readouterr().err
 
-    assert expected_error_output == error_output_captured, "Error output not as expected."
+    # Argparse wraps the usage line depending on the terminal width, therefore whitespace is ignored.
+    assert "".join("\n".join(expected_error_output).split()) == "".join(error_output_captured.split()), \
+        "Error output not as expected."
 
 
 # Main *************************************************************************

@@ -153,6 +153,13 @@ section "SW Requirements" {
             valid_status = AbstractRequirements.VALID_STATUS.valid
         }
 
+        SwReq sw_req_cli_source_base_dir {
+            description = "The software shall resolve relative source paths of the doxygen xml output against the folder given by command line argument '--source-base-dir' and write them as absolute paths."
+            verification_criteria = ""
+            note = "Absolute source paths stay unchanged. If the folder does not exist, the software shall abort with an error. If a resolved source file does not exist, the software shall output a warning and still write the item. If this argument is not specified, the source paths are written as they are in the doxygen xml output."
+            valid_status = AbstractRequirements.VALID_STATUS.valid
+        }
+
         SwReq sw_req_cli_verbose {
             description = "The software shall verbose information about the parsed nodes in the doxygen xml input file by command line argument '-v' or '--verbose'."
             verification_criteria = ""
