@@ -27,6 +27,9 @@ import json
 import pytest
 
 from lobster_doxygen.__main__ import main
+from lobster_doxygen.lobster_item import LobsterItem
+from lobster_doxygen.lobster_kind import LobsterKind
+from lobster_doxygen.write_lobster_common_interchange_format_file import write_lobster_common_interchange_format_file
 
 # Variables ********************************************************************
 
@@ -254,6 +257,37 @@ def test_tc_output_file_format_program_with_directory_with_no_index_file(record_
     assert exit_code != 0, "Exit Code returns success."
     assert "Error: No doxygen index.xml file in doxygen_xml_folder " in error_output
     assert f"{EMPTY_FOLDER}" in error_output
+
+
+def test_tc_output_file_format_escapes_special_characters(record_property) -> None:
+    # lobster-trace: SwTests.tc_output_file_format
+    """
+    Test that backslashes and quotes in the source path, name and justification are escaped,
+    so that the generated LOBSTER common interchange file is valid JSON.
+    """
+    record_property("lobster-trace", "SwTests.tc_output_file_format")
+
+    file_name = "C:\\Projekte\\src\\main.cpp"
+    name = 'operator"" _km'
+    justification = 'The "main" function needs no requirement.'
+
+    lobster_item = LobsterItem("function_id")
+    lobster_item.kind = LobsterKind.FUNCTION
+    lobster_item.language = "C++"
+    lobster_item.name = name
+    lobster_item.file_name = file_name
+    lobster_item.line = 1
+    lobster_item.column = 1
+    lobster_item.just_up = [justification]
+
+    write_lobster_common_interchange_format_file([lobster_item], TEST_LOBSTER_OUTPUT_FILE)
+
+    data_items = _get_data_items_from_lobster_file()
+
+    assert 1 == len(data_items), "Number of data items not as expected."
+    assert file_name == data_items[0]["location"]["file"], "Source path not as expected."
+    assert name == data_items[0]["name"], "Name not as expected."
+    assert [justification] == data_items[0]["just_up"], "Justification not as expected."
 
 
 def test_tc_function_level(record_property) -> None:

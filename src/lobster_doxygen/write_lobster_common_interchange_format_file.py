@@ -21,6 +21,7 @@ Author: Andreas Merkle (andreas.merkle@newtec.de)
 
 # Imports **********************************************************************
 
+import json
 from io import TextIOWrapper
 
 from lobster_doxygen.lobster_item import LobsterItem
@@ -44,6 +45,21 @@ def _write_with_indent(output_file: TextIOWrapper, level: int, text: str) -> Non
         text (str): The text to be written.
     """
     output_file.write(indent(level, text))
+
+
+def _to_json_string(value: str) -> str:
+    # lobster-trace: SwRequirements.sw_req_output_file_format
+    """Convert the given value to a JSON string literal incl. the quotes.
+    Characters like quotes and backslashes are escaped, e.g. in Windows paths
+    or in justifications.
+
+    Args:
+        value (str): The value to be converted.
+
+    Returns:
+        str: The JSON string literal.
+    """
+    return json.dumps(value, ensure_ascii=False)
 
 
 def _write_lobster_header(output_file: TextIOWrapper) -> None:
@@ -91,14 +107,14 @@ def _write_lobster_item(output_file: TextIOWrapper, lobster_item: LobsterItem) -
         column = lobster_item.column
 
     _write_with_indent(output_file, 2, "{\n")
-    _write_with_indent(output_file, 3, f'"tag": "{lobster_item.get_tag()}",\n')
+    _write_with_indent(output_file, 3, f'"tag": {_to_json_string(lobster_item.get_tag())},\n')
     _write_with_indent(output_file, 3, '"location": {\n')
     _write_with_indent(output_file, 4, '"kind": "file",\n')
-    _write_with_indent(output_file, 4, f'"file": "{lobster_item.file_name}",\n')
+    _write_with_indent(output_file, 4, f'"file": {_to_json_string(lobster_item.file_name)},\n')
     _write_with_indent(output_file, 4, f'"line": {line},\n')
     _write_with_indent(output_file, 4, f'"column": {column}\n')
     _write_with_indent(output_file, 3, "},\n")
-    _write_with_indent(output_file, 3, f'"name": "{lobster_item.name}",\n')
+    _write_with_indent(output_file, 3, f'"name": {_to_json_string(lobster_item.name)},\n')
     _write_with_indent(output_file, 3, '"messages": [],\n')
 
     if 0 == len(lobster_item.just_up):
@@ -109,7 +125,7 @@ def _write_lobster_item(output_file: TextIOWrapper, lobster_item: LobsterItem) -
         for idx, just_up in enumerate(lobster_item.just_up):
             if 0 < idx:
                 output_file.write(",\n")
-            _write_with_indent(output_file, 4, f'"{just_up}"')
+            _write_with_indent(output_file, 4, _to_json_string(just_up))
 
         output_file.write("\n")
         _write_with_indent(output_file, 3, "],\n")
@@ -125,13 +141,13 @@ def _write_lobster_item(output_file: TextIOWrapper, lobster_item: LobsterItem) -
         for idx, ref in enumerate(lobster_item.refs):
             if 0 < idx:
                 output_file.write(",\n")
-            _write_with_indent(output_file, 4, f'"req {ref}"')
+            _write_with_indent(output_file, 4, _to_json_string(f"req {ref}"))
 
         output_file.write("\n")
         _write_with_indent(output_file, 3, "],\n")
 
-    _write_with_indent(output_file, 3, f'"language": "{lobster_item.language}",\n')
-    _write_with_indent(output_file, 3, f'"kind": "{lobster_item.kind.value}"\n')
+    _write_with_indent(output_file, 3, f'"language": {_to_json_string(lobster_item.language)},\n')
+    _write_with_indent(output_file, 3, f'"kind": {_to_json_string(lobster_item.kind.value)}\n')
     _write_with_indent(output_file, 2, "}")
 
 
