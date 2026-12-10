@@ -23,23 +23,22 @@ classifiers = [
 ]
 
 dependencies = [
-    "bmw-lobster==1.1.*",
-    "doxmlparser>=1.13.2",
+    "bmw-lobster ~= 1.1.2",
+    "doxmlparser ~= 1.18.0",
 ]
 
 [project.optional-dependencies]
 dev = [
-    "pylint>=3.3.1",
-    "Sphinx>=8.1.3",
-    "sphinx-favicon>=1.0.1",
-    "sphinx-rtd-theme>=3.0.1",
-    "pyinstaller>=6.11.1",
-    "pytest>=8.3.3",
-    "pytest-cov>=6.0.0",
-    "myst-parser>=4.0.0",
-    "sphinxcontrib-plantuml>=0.30",
-    "sphinx-autoapi>=0.5.0",
-    "m2r>=0.3.1",
+    "pylint ~= 4.2.0",
+    "Sphinx ~= 9.0.4",
+    "sphinx-favicon ~= 1.1.0",
+    "sphinx-rtd-theme ~= 3.1.0",
+    "pyinstaller ~= 6.22.3",
+    "pytest ~= 9.2.0",
+    "pytest-cov ~= 7.1.0",
+    "myst-parser ~= 5.2.0",
+    "sphinxcontrib-plantuml ~= 0.31.0",
+    "sphinx-autoapi ~= 3.9.0",
     "pyTRLCConverter @ git+https://github.com/NewTec-GmbH/pyTRLCConverter.git@8b28d5bb25fcb3ca360c3dc798992f1a430bab6d",
 ]
 
