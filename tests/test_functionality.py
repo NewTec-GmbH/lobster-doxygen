@@ -22,22 +22,15 @@ Author: Dominik Knoll (dominik.knoll@newtec.de)
 # Imports **********************************************************************
 
 import sys
-from pathlib import Path
 import json
-import pytest
 
 from lobster_doxygen.__main__ import main
 from lobster_doxygen.lobster_item import LobsterItem
 from lobster_doxygen.lobster_kind import LobsterKind
 from lobster_doxygen.write_lobster_common_interchange_format_file import write_lobster_common_interchange_format_file
+from tests.common import TEST_LOBSTER_OUTPUT_FILE, TEST_XML_FOLDER, EMPTY_FOLDER
 
 # Variables ********************************************************************
-
-# LOBSTER output file that is created and deleted for tests.
-TEST_LOBSTER_OUTPUT_FILE = "./tests/utils/output-test.json"
-
-# Directory with Doxygen XML files.
-TEST_XML_FOLDER = "./tests/utils/xml"
 
 # Directory with Doxygen XML files from cpp-level-test project, to test @implementation and @justification.
 TEST_LEVEL_XML_FOLDER = "./tests/utils/cpp-level-test/out/xml"
@@ -96,8 +89,6 @@ TEST_BAD_COMMENT_XML_FOLDER = "./tests/utils/cpp-bad-comment/out/xml"
 # Directory with Doxygen XML files from cpp-invalid project..
 TEST_INVALID_XML_FOLDER = "./tests/utils/cpp-invalid/out/xml"
 
-# Empty directory with no XML files.
-EMPTY_FOLDER = "./tests/utils/empty_folder"
 
 # Directory with Doxygen XML files from cpp-no-trace project, to test that providing no
 # source code and the generated doxygen XML code does not cause an error.
@@ -167,17 +158,6 @@ EXPECTED_LOBSTER_INTERCHANGE_FILE_CONTENT_NO_TRACE = [
 # Classes **********************************************************************
 
 # Functions ********************************************************************
-
-
-@pytest.fixture(autouse=True)
-def _setup_and_teardown():
-    # lobster-exclude: This is a simple helper function that prepares and cleanup the tests.
-    """Before running the test, delete the LOBSTER file if it exists."""
-    # Preparation:
-    if Path(TEST_LOBSTER_OUTPUT_FILE).exists() and Path(TEST_LOBSTER_OUTPUT_FILE).is_file():
-        Path(TEST_LOBSTER_OUTPUT_FILE).unlink()
-    yield
-    # Teardown:
 
 
 def _get_data_items_from_lobster_file() -> dict:
@@ -821,7 +801,6 @@ def test_tc_invalid_input(record_property, capsys) -> None:
 
     assert "Invalid identifier in doxygen xml: 1req." in error_output
     assert exit_code == 0, "Exit Code returns no success."
-
 
 
 # Main *************************************************************************

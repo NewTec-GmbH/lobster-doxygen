@@ -31,41 +31,10 @@ from lobster_doxygen.__main__ import main
 from lobster_doxygen.version import __version__
 from lobster_doxygen.lobster_item import LobsterItem
 from lobster_doxygen.doxygen_to_lobster_converter import _make_source_paths_absolute
+from tests.common import TEST_LOBSTER_OUTPUT_FILE, TEST_XML_FOLDER, EMPTY_FOLDER, STD_OUTPUT_WITH_VERBOSE
 
 # Variables ********************************************************************
 
-# LOBSTER output file that is created and deleted for tests.
-TEST_LOBSTER_OUTPUT_FILE = "./tests/utils/output-test.json"
-
-# Directory with Doxygen XML files.
-TEST_XML_FOLDER = "./tests/utils/xml"
-
-# stdout if program is called with verbose parameter
-STD_OUTPUT_WITH_VERBOSE = [
-    "Program arguments: ",
-    f"* doxygen_xml_folder = {TEST_XML_FOLDER}",
-    f"* output = {TEST_LOBSTER_OUTPUT_FILE}",
-    "* source_base_dir = None",
-    "* verbose = True",
-    "",
-    "compound: main.cpp",
-    "    kind: file",
-    "        member: print_title",
-    "            kind: function",
-    "            Requirement: SwRequirements.sw_req_text_output",
-    "        member: main",
-    "            kind: function",
-    "compound: main_group",
-    "    kind: group",
-    "compound: implements",
-    "    kind: page (skipped)",
-    "compound: src",
-    "    kind: dir (skipped)",
-    "",
-]
-
-# Empty directory with no XML files.
-EMPTY_FOLDER = "./tests/utils/empty_folder"
 
 # Folder doxygen ran in to generate the XML files in TEST_XML_FOLDER. It contains the sources.
 TEST_SOURCE_BASE_DIR = "./examples/simple-cpp-application"
@@ -106,16 +75,6 @@ def _normalize_output_option_format(text: str) -> str:
     """
     return text.replace("-oOUTPUT,--outputOUTPUT", "-o,--outputOUTPUT")
 
-@pytest.fixture(autouse=True)
-def _setup_and_teardown():
-    # lobster-exclude: This is a simple helper function that prepares and cleanup the tests.
-    """Before running the test, delete the LOBSTER file if it exists."""
-    # Preparation:
-    if Path(TEST_LOBSTER_OUTPUT_FILE).exists() and Path(TEST_LOBSTER_OUTPUT_FILE).is_file():
-        Path(TEST_LOBSTER_OUTPUT_FILE).unlink()
-    yield
-    # Teardown:
-
 
 def test_tc_help(record_property, capsys) -> None:
     # lobster-trace: SwTests.tc_help
@@ -135,7 +94,8 @@ def test_tc_help(record_property, capsys) -> None:
         "Convert doxygen XML output to lobster common interchange format.",
         "",
         "- The source code header requires a doxygen header with at least the @file tag.",
-        "  - Rational: The doxygen XML output will consider the aliases on file level only if the file has the @file tag.",
+        "  - Rational: The doxygen XML output will consider the aliases on file level only if the file has the "
+        "@file tag.",
         "- Tracing supports the following levels:",
         "  - Class/Struct/Union/Namespace",
         "  - Method",

@@ -22,58 +22,17 @@ Author: Dominik Knoll (dominik.knoll@newtec.de)
 # Imports **********************************************************************
 
 import sys
-from pathlib import Path
 import pytest
 
 from lobster_doxygen.__main__ import main
 from lobster_doxygen.version import __version__
+from tests.common import TEST_LOBSTER_OUTPUT_FILE, TEST_XML_FOLDER, STD_OUTPUT_WITH_VERBOSE
 
 # Variables ********************************************************************
-
-# LOBSTER output file that is created and deleted for tests.
-TEST_LOBSTER_OUTPUT_FILE = "./tests/utils/output-test.json"
-
-# Directory with Doxygen XML files.
-TEST_XML_FOLDER = "./tests/utils/xml"
-
-# stdout if program is called with verbose parameter
-STD_OUTPUT_WITH_VERBOSE = [
-    "Program arguments: ",
-    f"* doxygen_xml_folder = {TEST_XML_FOLDER}",
-    f"* output = {TEST_LOBSTER_OUTPUT_FILE}",
-    "* source_base_dir = None",
-    "* verbose = True",
-    "",
-    "compound: main.cpp",
-    "    kind: file",
-    "        member: print_title",
-    "            kind: function",
-    "            Requirement: SwRequirements.sw_req_text_output",
-    "        member: main",
-    "            kind: function",
-    "compound: main_group",
-    "    kind: group",
-    "compound: implements",
-    "    kind: page (skipped)",
-    "compound: src",
-    "    kind: dir (skipped)",
-    "",
-]
 
 # Classes **********************************************************************
 
 # Functions ********************************************************************
-
-
-@pytest.fixture(autouse=True)
-def _setup_and_teardown():
-    # lobster-exclude: This is a simple helper function that prepares and cleanup the tests.
-    """Before running the test, delete the LOBSTER file if it exists."""
-    # Preparation:
-    if Path(TEST_LOBSTER_OUTPUT_FILE).exists() and Path(TEST_LOBSTER_OUTPUT_FILE).is_file():
-        Path(TEST_LOBSTER_OUTPUT_FILE).unlink()
-    yield
-    # Teardown:
 
 
 def test_tc_cli(record_property):
