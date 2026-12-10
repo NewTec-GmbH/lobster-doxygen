@@ -212,7 +212,6 @@ Used 3rd party libraries which are not part of the standard Python package:
 
 | Library                                                  | Description                                        | License |
 | -------------------------------------------------------- | -------------------------------------------------- | ------- |
-| [toml](https://github.com/uiri/toml)                     | Parsing [TOML](https://en.wikipedia.org/wiki/TOML) | MIT     |
 | [trlc](https://github.com/bmw-software-engineering/trlc) | Treat Requirements Like Code                       | GPL-3.0 |
 | [doxmlparser](https://github.com/doxygen/doxygen)        | Parsing Doxygen XML                                | GPLv2   |
 
