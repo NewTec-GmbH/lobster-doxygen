@@ -41,6 +41,7 @@ STD_OUTPUT_WITH_VERBOSE = [
     "Program arguments: ",
     f"* doxygen_xml_folder = {TEST_XML_FOLDER}",
     f"* output = {TEST_LOBSTER_OUTPUT_FILE}",
+    "* source_base_dir = None",
     "* verbose = True",
     "",
     "compound: main.cpp",
@@ -126,7 +127,8 @@ def test_tc_stderr(record_property, capsys):
     record_property("lobster-trace", "SwTests.tc_stderr")
 
     expected_error_output = [
-        "usage: lobster-doxygen [-h] [--version] [-o OUTPUT] [-v] doxygen_xml_folder",
+        "usage: lobster-doxygen [-h] [--version] [-o OUTPUT] [--source-base-dir DIR] [-v]",
+        "                       doxygen_xml_folder",
         "lobster-doxygen: error: the following arguments are required: doxygen_xml_folder",
         "",
     ]
@@ -137,9 +139,11 @@ def test_tc_stderr(record_property, capsys):
     with pytest.raises(SystemExit):
         main()
 
-    error_output_captured = capsys.readouterr().err.split("\n")
+    error_output_captured = capsys.readouterr().err
 
-    assert expected_error_output == error_output_captured, "Error output not as expected."
+    # Argparse wraps the usage line depending on the terminal width, therefore whitespace is ignored.
+    assert "".join("\n".join(expected_error_output).split()) == "".join(error_output_captured.split()), \
+        "Error output not as expected."
 
 
 # Main *************************************************************************

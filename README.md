@@ -7,6 +7,7 @@
 - [Installation](#installation)
 - [Usage](#usage)
   - [Tool](#tool)
+  - [Source paths in the LOBSTER file](#source-paths-in-the-lobster-file)
   - [Sourcecode](#sourcecode)
 - [Doxygen Configuration](#doxygen-configuration)
 - [Examples](#examples)
@@ -77,7 +78,8 @@ For information about using the lobster-doxygen tool in a safety-related project
 lobster-doxygen is a command line application that is configured via command line arguments.
 
 ```md
-usage: lobster-doxygen [-h] [--version] [-o OUTPUT] [-v] doxygen_xml_folder
+usage: lobster-doxygen [-h] [--version] [-o OUTPUT] [--source-base-dir DIR] [-v]
+                       doxygen_xml_folder
 
 Convert doxygen XML output to lobster common interchange format.
 
@@ -100,8 +102,34 @@ options:
   --version             show program's version number and exit
   -o OUTPUT, --output OUTPUT
                         Output file name. Default: lobster.json
+  --source-base-dir DIR
+                        Base folder of the relative source paths in the doxygen XML, usually the folder
+                        doxygen ran in. Relative source paths are resolved against it and written as
+                        absolute paths.
   -v, --verbose         Enable verbose output.
 ```
+
+### Source paths in the LOBSTER file
+
+lobster-doxygen takes the source location of each item from the doxygen XML output. With the doxygen defaults
+(`FULL_PATH_NAMES = YES`, `STRIP_FROM_PATH` empty), doxygen writes the paths relative to the folder it runs in,
+e.g. `src/main.cpp`. The LOBSTER tools resolve such paths against a different folder (`lobster-html-report` against
+the folder of the HTML report, `lobster-online-report` against its working folder), so the links in the tracing report
+are broken as soon as the report isn't created in the folder doxygen ran in.
+
+Use `--source-base-dir` with the folder doxygen ran in to write absolute paths instead:
+
+```bash
+cd project
+doxygen Doxyfile
+cd ..
+lobster-doxygen --source-base-dir project --output code.lobster project/out/xml
+```
+
+- Paths that are already absolute in the doxygen XML output stay unchanged.
+- If the folder doesn't exist, lobster-doxygen aborts with an error.
+- If a resolved source file doesn't exist, lobster-doxygen writes the item anyway and outputs a warning, which is shown in verbose mode (`-v`).
+- Without `--source-base-dir`, the paths are written as they are in the doxygen XML output.
 
 ### Sourcecode
 

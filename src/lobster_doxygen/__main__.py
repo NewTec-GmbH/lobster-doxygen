@@ -150,6 +150,7 @@ def _add_parser() -> argparse.ArgumentParser:
     # lobster-trace: SwRequirements.sw_req_cli_version
     # lobster-trace: SwRequirements.sw_req_cli_doxygen_xml_folder
     # lobster-trace: SwRequirements.sw_req_cli_output
+    # lobster-trace: SwRequirements.sw_req_cli_source_base_dir
     # lobster-trace: SwRequirements.sw_req_cli_verbose
     parser = argparse.ArgumentParser(
         prog=PROG_NAME, description=_HELP_DESCRIPTION, formatter_class=RawDescriptionHelpFormatterWithNL)
@@ -159,6 +160,11 @@ def _add_parser() -> argparse.ArgumentParser:
                         help="Path to the doxygen XML output folder.")
     parser.add_argument(
         "-o", "--output", type=str, help="Output file name. Default: lobster.json", default="lobster.json"
+    )
+    parser.add_argument(
+        "--source-base-dir", type=str, metavar="DIR", default=None,
+        help="Base folder of the relative source paths in the doxygen XML, usually the folder doxygen ran in. "
+             "Relative source paths are resolved against it and written as absolute paths."
     )
     parser.add_argument("-v", "--verbose", action="store_true",
                         help="Enable verbose output.")
@@ -209,7 +215,7 @@ def main() -> Ret:
         # Check if the doxygen folder exists in the arguments.
         if args.doxygen_xml_folder:
             ret_status = convert_doxygen_xml_to_lobster_common_interchange_format(
-                args.doxygen_xml_folder, args.output)
+                args.doxygen_xml_folder, args.output, args.source_base_dir)
 
     return ret_status
 
